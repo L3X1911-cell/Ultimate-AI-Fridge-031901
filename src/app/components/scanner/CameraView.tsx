@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { RefObject, useState, useEffect, useRef } from "react";
-import { Camera, Loader2, RefreshCw, Sparkles, Brain } from "lucide-react";
+import { Camera, Loader2, RefreshCw, Sparkles, Brain, SlidersHorizontal } from "lucide-react";
 import { useIngredients } from "../../services/IngredientContext";
 import { llmService } from "../../services/llmService";
 import { yoloService } from "../../services/yoloService";
@@ -23,7 +23,7 @@ interface CameraViewProps {
  * 攝影機掃描視圖 (CameraView - ONNX 離線版)
  */
 export function CameraView({ videoRef }: CameraViewProps) {
-    const { addItem, tempDetections, clearTempDetections, settings } = useIngredients();
+    const { addItem, tempDetections, clearTempDetections, settings, updateSettings } = useIngredients();
     const [isScanning, setIsScanning] = useState(false);
     const [scanMode, setScanMode] = useState<"local" | "cloud">("local");
     const [currentBoxes, setCurrentBoxes] = useState<any[]>([]);
@@ -75,6 +75,9 @@ export function CameraView({ videoRef }: CameraViewProps) {
         setIsScanning(true);
         setCurrentBoxes([]);
         clearTempDetections();
+
+        // 💡 注入人工延遲：確保掃描動畫能完整呈現給使用者一看 (避免運算太快直接跳過)
+        await new Promise(resolve => setTimeout(resolve, 1000));
 
         try {
             // ... (existing YOLO logic)
@@ -176,6 +179,9 @@ export function CameraView({ videoRef }: CameraViewProps) {
         setCurrentBoxes([]);
         clearTempDetections();
 
+        // 💡 注入人工延遲：增加「AI 思考」感
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
         try {
             // 擷取目前畫面
             const canvas = document.createElement("canvas");
@@ -247,7 +253,7 @@ export function CameraView({ videoRef }: CameraViewProps) {
                     {isScanning && scanMode === "local" && (
                         <div className="animate-scan-laser" />
                     )}
-                    
+
                     <video
                         ref={videoRef}
                         autoPlay
@@ -303,7 +309,50 @@ export function CameraView({ videoRef }: CameraViewProps) {
             )}
 
 
-            <div className="w-full mt-8 space-y-3 px-2">
+            <div className="w-full mt-8 space-y-4 px-2">
+                {/* 靈敏度動態調整器 (Premium Sensitivity Slider) */}
+                <div className="w-full px-4 py-4 bg-[#0f2e24]/60 backdrop-blur-2xl border border-primary/10 rounded-2xl group hover:border-primary/20 transition-all duration-500 shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
+                    <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2.5 text-primary/90">
+                            <div className="p-1.5 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
+                                <SlidersHorizontal size={14} className="group-hover:rotate-12 transition-transform" />
+                            </div>
+                            <span className="text-[11px] font-black uppercase tracking-[0.15em] opacity-80">辨識靈敏度控制</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] font-black text-primary bg-primary/15 px-2.5 py-1 rounded-full border border-primary/20">
+                                {Math.round((0.9 - settings.confidenceThreshold) * 125)}%
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <input 
+                        type="range"
+                        min="0.1"
+                        max="0.8"
+                        step="0.05"
+                        value={Number((0.9 - settings.confidenceThreshold).toFixed(2))}
+                        onChange={(e) => {
+                            const val = Number((0.9 - parseFloat(e.target.value)).toFixed(2));
+                            updateSettings({ confidenceThreshold: val });
+                            hapticService.light();
+                        }}
+                        style={{ accentColor: settings.themeColor }}
+                        className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer transition-all"
+                    />
+                    
+                    <div className="flex justify-between mt-3 text-[9px] text-white/30 font-bold uppercase tracking-widest px-1">
+                        <div className="flex flex-col items-start gap-1">
+                            <span className="text-white/50">精準優先</span>
+                            <span className="text-[7px] opacity-40">(門檻高)</span>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                            <span className="text-white/50">靈敏優先</span>
+                            <span className="text-[7px] opacity-40">(偵測更廣)</span>
+                        </div>
+                    </div>
+                </div>
+
                 <button
                     onClick={handleScan}
                     disabled={isScanning || (scanMode === "local" && !modelLoaded)}
