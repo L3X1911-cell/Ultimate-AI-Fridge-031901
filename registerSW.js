@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/Ultimate-AI-Fridge-031901/sw.js', { scope: '/Ultimate-AI-Fridge-031901/' })})}
