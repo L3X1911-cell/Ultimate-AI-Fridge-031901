@@ -325,8 +325,8 @@ export function CameraView({ videoRef }: CameraViewProps) {
                             </span>
                         </div>
                     </div>
-                    
-                    <input 
+
+                    <input
                         type="range"
                         min="0.1"
                         max="0.8"
@@ -340,7 +340,7 @@ export function CameraView({ videoRef }: CameraViewProps) {
                         style={{ accentColor: settings.themeColor }}
                         className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer transition-all"
                     />
-                    
+
                     <div className="flex justify-between mt-3 text-[9px] text-white/30 font-bold uppercase tracking-widest px-1">
                         <div className="flex flex-col items-start gap-1">
                             <span className="text-white/50">精準優先</span>
